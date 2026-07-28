@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎮 Lomba Bahasa Arab 2 Pemain</title>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  body { font-family: 'Poppins', sans-serif; background: linear-gradient(135deg,#fff7ed,#fef3c7); }
+  .arabic { font-family: 'Amiri', serif; direction: rtl; font-size: 20px; line-height: 1.7; }
+  .arabic-sm { font-family: 'Amiri', serif; direction: rtl; font-size: 16px; }
+  .jawaban { transition: all .15s; border: 2px solid #e5e7eb; background: white; }
+  .jawaban:hover:not(:disabled) { transform: scale(1.03); filter: brightness(1.05); }
+  .jawaban.benar { background: #059669 !important; color: white !important; border-color: #059669; }
+  .jawaban.salah { background: #dc2626 !important; color: white !important; border-color: #dc2626; }
+  .goyang { animation: goyang .35s; }
+  @keyframes goyang { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  .loncat { animation: loncat .4s; }
+  @keyframes loncat { 0%{transform:scale(.9)} 50%{transform:scale(1.08)} 100%{transform:scale(1)} }
+  .bar-waktu { transition: width 0.1s linear; }
+  .kedip { animation: kedip .3s infinite; }
+  @keyframes kedip { 50% { opacity: .4; } }
+
+  /* ========== PEMAIN 1 = BIRU ========== */
+  .kotak-p1 { background: linear-gradient(135deg,#dbeafe,#bfdbfe); border: 3px solid #2563eb; }
+  .tombol-p1 { background: #2563eb; color: white; border-color: #1d4ed8; }
+  .tombol-p1:hover:not(:disabled) { background: #1d4ed8; }
+  .teks-p1 { color: #1e3a8a; }
+
+  /* ========== PEMAIN 2 = KUNING (SUDAH DIUBAH!) ========== */
+  .kotak-p2 { background: linear-gradient(135deg,#fef9c3,#fde047); border: 3px solid #ca8a04; }
+  .tombol-p2 { background: #eab308; color: #1f2937; border-color: #ca8a04; font-weight: 800; }
+  .tombol-p2:hover:not(:disabled) { background: #ca8a04; color: white; }
+  .teks-p2 { color: #713f12; }
+</style>
+</head>
+<body class="min-h-screen p-2 py-4">
+<div class="max-w-2xl mx-auto">
+
+  <!-- ========== LAYAR MULAI ========== -->
+  <div id="layarMulai" class="bg-white rounded-3xl shadow-2xl p-5 text-center">
+    <div class="text-5xl mb-2">🏆⚔️🏆</div>
+    <h1 class="text-2xl font-extrabold text-orange-600 mb-1">LOMBA BAHASA ARAB</h1>
+    <h2 class="text-base font-bold mb-3">🔵 BIRU vs 🟡 KUNING · 10 Soal · Rebutan Jawab</h2>
+
+    <!-- KOSAKATA (HANYA YANG DIPILIH) -->
+    <div class="bg-orange-50 rounded-xl p-3 mb-3 text-left text-xs">
+      <p class="font-bold text-orange-700 mb-1">📌 HANYA pakai kosakata ini:</p>
+      <p class="font-bold mt-1">Kata Depan:</p>
+      <p class="arabic-sm text-orange-800">أَمَامَ · جَانِبَ · وَرَاءَ · بَيْنَ · عَلَى · فِي</p>
+      <p class="font-bold mt-1">Orang:</p>
+      <p class="arabic-sm">الأَبُ · الأُمُّ · الأَخُ · الأُخْتُ</p>
+      <p class="font-bold mt-1">Benda:</p>
+      <p class="arabic-sm">السَّاعَةُ · المَكْتَبُ · الزَّهْرِيَّةُ · الأَرِيكَةُ · المِفْرَشُ · التِّلْفَازُ</p>
+    </div>
+
+    <!-- INPUT NAMA -->
+    <div class="grid grid-cols-2 gap-2 mb-3">
+      <div class="kotak-p1 rounded-xl p-2">
+        <label class="text-xs font-bold teks-p1">👤 PEMAIN 1 (BIRU)</label>
+        <input id="namaP1" type="text" value="Pemain 1" maxlength="10" 
+               class="w-full mt-1 px-2 py-1 rounded border text-center font-bold teks-p1 text-sm">
+      </div>
+      <div class="kotak-p2 rounded-xl p-2">
+        <label class="text-xs font-bold teks-p2">👤 PEMAIN 2 (KUNING)</label>
+        <input id="namaP2" type="text" value="Pemain 2" maxlength="10" 
+               class="w-full mt-1 px-2 py-1 rounded border text-center font-bold teks-p2 text-sm">
+      </div>
+    </div>
+
+    <!-- FOTO -->
+    <div class="rounded-xl overflow-hidden border-4 border-orange-300 mb-2">
+      <img id="fotoAwal" src="https://images.unsplash.com/photo-1609220136736-443140cffec6?w=800&q=80" 
+           class="w-full h-auto" alt="Gambar referensi">
+    </div>
+    <input type="file" id="unggahFoto" accept="image/*" class="hidden" onchange="simpanFoto(this)">
+    <button onclick="document.getElementById('unggahFoto').click()" 
+            class="bg-green-500 text-white px-4 py-2 rounded-lg font-semibold mb-3 w-full text-sm">
+      📂 Ganti Pakai Foto Kita (Tersimpan Permanen)
+    </button>
+
+    <button onclick="mulaiLomba()" 
+            class="bg-gradient-to-r from-blue-500 to-yellow-500 text-white px-6 py-3 rounded-2xl font-extrabold text-lg w-full shadow-xl hover:scale-105 transition">
+      ⚔️ MULAI LOMBA ⚔️
+    </button>
+    <p class="text-[10px] text-gray-500 mt-2">💡 CARA MAIN: Klik jawaban LANGSUNG di kolommu. JAWAB BENAR DULUAN = POIN LEBIH BANYAK!</p>
+  </div>
+
+  <!-- ========== LAYAR GAME ========== -->
+  <div id="layarGame" class="hidden">
+
+    <!-- SKOR ATAS -->
+    <div class="grid grid-cols-3 gap-2 mb-2 text-center">
+      <div class="kotak-p1 rounded-xl py-1">
+        <div id="tampilNamaP1" class="font-extrabold teks-p1 text-xs">P1</div>
+        <div id="skorP1" class="text-xl font-black text-blue-700">0</div>
+        <div class="text-[10px] teks-p1">✅ <span id="jmlBenarP1">0</span></div>
+      </div>
+      <div class="bg-white rounded-xl py-1 shadow border-2 border-gray-300">
+        <div class="text-[10px] font-bold text-gray-600">SOAL</div>
+        <div class="text-base font-black"><span id="nomorSoal">1</span>/10</div>
+        <div id="angkaTimer" class="text-base font-black text-orange-600">⏱️ 10</div>
+      </div>
+      <div class="kotak-p2 rounded-xl py-1">
+        <div id="tampilNamaP2" class="font-extrabold teks-p2 text-xs">P2</div>
+        <div id="skorP2" class="text-xl font-black teks-p2">0</div>
+        <div class="text-[10px] teks-p2">✅ <span id="jmlBenarP2">0</span></div>
+      </div>
+    </div>
+
+    <!-- BAR TIMER -->
+    <div class="h-2 bg-gray-200 rounded-full mb-2 overflow-hidden">
+      <div id="barTimer" class="bar-waktu h-full bg-gradient-to-r from-green-500 via-yellow-500 to-red-500" style="width:100%"></div>
+    </div>
+
+    <!-- GAMBAR + SOAL (TENGAH) -->
+    <div class="rounded-2xl overflow-hidden border-4 border-orange-300 shadow-lg mb-2">
+      <img id="fotoGame" src="" class="w-full h-auto" alt="Gambar soal">
+    </div>
+    <div class="bg-amber-50 border-2 border-amber-300 rounded-xl p-2 mb-3 text-center">
+      <p class="font-extrabold text-sm">❓ <span id="teksSoal"></span></p>
+    </div>
+
+    <!-- 2 KOLOM JAWABAN LANGSUNG -->
+    <div class="grid grid-cols-2 gap-3">
+      
+      <!-- ============ PEMAIN 1 (KIRI - BIRU) ============ -->
+      <div class="kotak-p1 rounded-2xl p-2">
+        <p class="text-center text-xs font-black teks-p1 mb-2">🔵 PEMAIN 1 — KLIK JAWABANMU!</p>
+        <div id="kolomP1" class="grid gap-2"></div>
+      </div>
+
+      <!-- ============ PEMAIN 2 (KANAN - KUNING) ============ -->
+      <div class="kotak-p2 rounded-2xl p-2">
+        <p class="text-center text-xs font-black teks-p2 mb-2">🟡 PEMAIN 2 — KLIK JAWABANMU!</p>
+        <div id="kolomP2" class="grid gap-2"></div>
+      </div>
+    </div>
+
+    <!-- HASIL PER SOAL -->
+    <div id="hasilSoal" class="hidden mt-3 rounded-2xl p-3 text-center font-bold text-sm"></div>
+    <button id="tombolLanjut" onclick="soalBerikutnya()" 
+            class="hidden mt-3 w-full bg-orange-500 text-white py-3 rounded-xl font-extrabold shadow-lg">
+      ➡️ SOAL BERIKUTNYA
+    </button>
+  </div>
+
+  <!-- ========== LAYAR HASIL AKHIR ========== -->
+  <div id="layarAkhir" class="hidden bg-white rounded-3xl shadow-2xl p-5 text-center">
+    <div id="piala" class="text-6xl mb-2">🏆</div>
+    <h1 id="judulAkhir" class="text-xl font-extrabold mb-3">HASIL LOMBA</h1>
+    
+    <div class="grid grid-cols-2 gap-3 mb-4">
+      <div id="kartuP1Akhir" class="kotak-p1 rounded-2xl p-3">
+        <div id="namaP1Akhir" class="font-black teks-p1 text-sm">P1</div>
+        <div id="skorP1Akhir" class="text-3xl font-black text-blue-700 my-1">0</div>
+        <div class="text-[10px] teks-p1">✅ Benar: <span id="benarP1Akhir">0</span></div>
+      </div>
+      <div id="kartuP2Akhir" class="kotak-p2 rounded-2xl p-3">
+        <div id="namaP2Akhir" class="font-black teks-p2 text-sm">P2</div>
+        <div id="skorP2Akhir" class="text-3xl font-black teks-p2 my-1">0</div>
+        <div class="text-[10px] teks-p2">✅ Benar: <span id="benarP2Akhir">0</span></div>
+      </div>
+    </div>
+
+    <div id="kotakPemenang" class="bg-gradient-to-r from-yellow-100 to-orange-100 rounded-2xl p-3 mb-4 border-2 border-yellow-400">
+      <p class="text-lg font-black text-orange-700" id="teksPemenang">SERI!</p>
+      <p class="text-xs text-gray-700 mt-1" id="selisihPoin"></p>
+    </div>
+
+    <button onclick="location.reload()" 
+            class="bg-gradient-to-r from-blue-500 to-yellow-500 text-white px-6 py-3 rounded-xl font-extrabold w-full shadow-lg">
+      🔄 LOMBA LAGI
+    </button>
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+// 10 SOAL HANYA DARI KOSAKATA YANG KAMU SEBUTKAN
+// TIDAK ADA KATA TAMBAHAN APAPUN
+// مَكْتَب = Meja
+// KATA DEPAN HANYA: أمَامَ · جَانِبَ · وَرَاءَ · بَيْنَ · عَلَى · فِي
+// ============================================================
+const DAFTAR_SOAL = [
+  { tanya: "Ibu duduk di mana dari Ayah?", benar: "جَانِبَ الأَبِ", arti: "di samping Ayah",
+    pilihan: ["جَانِبَ الأَبِ", "أَمَامَ الأَبِ", "وَرَاءَ الأَبِ", "عَلَى الأَبِ"] },
+  { tanya: "Saudara laki-laki duduk di .......... TV?", benar: "أَمَامَ التِّلْفَازِ", arti: "di depan TV",
+    pilihan: ["وَرَاءَ التِّلْفَازِ", "أَمَامَ التِّلْفَازِ", "عَلَى التِّلْفَازِ", "فِي التِّلْفَازِ"] },
+  { tanya: "Jam berada di .......... TV?", benar: "وَرَاءَ التِّلْفَازِ", arti: "di belakang TV",
+    pilihan: ["أَمَامَ التِّلْفَازِ", "وَرَاءَ التِّلْفَازِ", "جَانِبَ التِّلْفَازِ", "بَيْنَ التِّلْفَازِ"] },
+  { tanya: "Vas bunga (الزَّهْرِيَّةُ) berada di .......... Meja (المَكْتَبُ)?", benar: "عَلَى المَكْتَبِ", arti: "di atas Meja",
+    pilihan: ["فِي المَكْتَبِ", "أَمَامَ المَكْتَبِ", "عَلَى المَكْتَبِ", "وَرَاءَ المَكْتَبِ"] },
+  { tanya: "Taplak meja (المِفْرَشُ) berada di .......... Meja (المَكْتَبُ)?", benar: "عَلَى المَكْتَبِ", arti: "di atas Meja",
+    pilihan: ["فِي المَكْتَبِ", "عَلَى المَكْتَبِ", "أَمَامَ المَكْتَبِ", "جَانِبَ المَكْتَبِ"] },
+  { tanya: "Saudari berada di .......... Sofa (الأَرِيكَةُ) dan Meja (المَكْتَبُ)?", benar: "بَيْنَ الأَرِيكَةِ وَالمَكْتَبِ", arti: "di antara Sofa dan Meja",
+    pilihan: ["جَانِبَ الأَرِيكَةِ", "بَيْنَ الأَرِيكَةِ وَالمَكْتَبِ", "عَلَى المَكْتَبِ", "فِي الأَرِيكَةِ"] },
+  { tanya: "Ayah dan Ibu duduk di .......... Sofa (الأَرِيكَةُ)?", benar: "عَلَى الأَرِيكَةِ", arti: "di atas Sofa",
+    pilihan: ["وَرَاءَ الأَرِيكَةِ", "عَلَى الأَرِيكَةِ", "بَيْنَ الأَرِيكَةِ", "أَمَامَ الأَرِيكَةِ"] },
+  { tanya: "TV berada di .......... Jam (السَّاعَةُ)?", benar: "أَمَامَ السَّاعَةِ", arti: "di depan Jam",
+    pilihan: ["وَرَاءَ السَّاعَةِ", "عَلَى السَّاعَةِ", "أَمَامَ السَّاعَةِ", "فِي السَّاعَةِ"] },
+  { tanya: "Saudara laki-laki duduk di .......... Ibu?", benar: "أَمَامَ الأُمِّ", arti: "di depan Ibu",
+    pilihan: ["جَانِبَ الأُمِّ", "وَرَاءَ الأُمِّ", "عَلَى الأُمِّ", "أَمَامَ الأُمِّ"] },
+  { tanya: "Jam berada di .......... Ayah dan Ibu?", benar: "وَرَاءَ الأَبِ وَالأُمِّ", arti: "di belakang Ayah dan Ibu",
+    pilihan: ["أَمَامَ الأَبِ وَالأُمِّ", "جَانِبَ الأَبِ وَالأُمِّ", "وَرَاءَ الأَبِ وَالأُمِّ", "بَيْنَ الأَبِ وَالأُمِّ"] }
+];
+
+// ============== VARIABEL PERMAINAN ==============
+let idx = 0, timer = null, sisaDetik = 10, soalSelesai = false;
+let P1 = { nama:"P1", skor:0, benar:0, sudahJawab:false }, 
+    P2 = { nama:"P2", skor:0, benar:0, sudahJawab:false };
+let soalAktif = null, jawabanTeracak = [];
+
+// ============== FOTO PERMANEN ==============
+window.onload = () => {
+  const f = localStorage.getItem('fotoLomba');
+  if(f){ document.getElementById('fotoAwal').src = f; }
+}
+function simpanFoto(i){
+  if(i.files[0]){
+    const baca = new FileReader();
+    baca.onload = e => { 
+      localStorage.setItem('fotoLomba', e.target.result);
+      document.getElementById('fotoAwal').src = e.target.result;
+      alert('✅ Foto tersimpan! Akan muncul di semua soal.');
+    }
+    baca.readAsDataURL(i.files[0]);
+  }
+}
+
+// ============== MULAI LOMBA ==============
+function mulaiLomba(){
+  P1.nama = document.getElementById('namaP1').value.trim() || "P1";
+  P2.nama = document.getElementById('namaP2').value.trim() || "P2";
+  P1.skor=0; P1.benar=0; P2.skor=0; P2.benar=0; idx=0;
+  
+  document.getElementById('tampilNamaP1').textContent = P1.nama;
+  document.getElementById('tampilNamaP2').textContent = P2.nama;
+  document.getElementById('fotoGame').src = document.getElementById('fotoAwal').src;
+  
+  document.getElementById('layarMulai').classList.add('hidden');
+  document.getElementById('layarGame').classList.remove('hidden');
+  
+  DAFTAR_SOAL.sort(() => Math.random()-0.5);
+  bukaSoal();
+}
+
+// ============== BUKA SOAL BARU ==============
+function bukaSoal(){
+  soalAktif = DAFTAR_SOAL[idx];
+  soalSelesai = false; sisaDetik = 10;
+  P1.sudahJawab = false; P2.sudahJawab = false;
+  
+  jawabanTeracak = [...soalAktif.pilihan].sort(() => Math.random()-0.5);
+  
+  document.getElementById('nomorSoal').textContent = idx+1;
+  document.getElementById('teksSoal').textContent = soalAktif.tanya;
+  document.getElementById('skorP1').textContent = P1.skor;
+  document.getElementById('skorP2').textContent = P2.skor;
+  document.getElementById('jmlBenarP1').textContent = P1.benar;
+  document.getElementById('jmlBenarP2').textContent = P2.benar;
+  document.getElementById('hasilSoal').classList.add('hidden');
+  document.getElementById('tombolLanjut').classList.add('hidden');
+  document.getElementById('angkaTimer').classList.remove('kedip');
+  
+  buatKolomJawaban('P1', document.getElementById('kolomP1'));
+  buatKolomJawaban('P2', document.getElementById('kolomP2'));
+  
+  jalankanTimer();
+}
+
+function buatKolomJawaban(siapa, wadah){
+  wadah.innerHTML = '';
+  jawabanTeracak.forEach((teksJawaban, urutan) => {
+    const tombol = document.createElement('button');
+    tombol.className = `jawaban ${siapa==='P1'?'tombol-p1':'tombol-p2'} p-2 rounded-xl text-left`;
+    tombol.innerHTML = `
+      <div class="arabic">${teksJawaban}</div>
+      <div class="text-[10px] mt-1 opacity-90 font-normal">${terjemahkanSingkat(teksJawaban)}</div>
+    `;
+    tombol.id = `${siapa}-${urutan}`;
+    tombol.onclick = () => pemainJawab(siapa, urutan, teksJawaban);
+    wadah.appendChild(tombol);
+  });
+}
+
+function terjemahkanSingkat(teks){
+  const kamus = {
+    'جَانِبَ': 'di samping', 'أَمَامَ': 'di depan', 'وَرَاءَ': 'di belakang',
+    'بَيْنَ': 'di antara', 'عَلَى': 'di atas', 'فِي': 'di dalam',
+    'الأَبِ': 'Ayah', 'الأُمِّ': 'Ibu', 'الأَبِ وَالأُمِّ': 'Ayah & Ibu',
+    'التِّلْفَازِ': 'TV', 'السَّاعَةِ': 'Jam',
+    'المَكْتَبِ': 'Meja', 'الأَرِيكَةِ': 'Sofa',
+    'الأَرِيكَةِ وَالمَكْتَبِ': 'Sofa & Meja'
+  };
+  let hasil = teks;
+  for(const [ar,id] of Object.entries(kamus)) hasil = hasil.replace(ar, id);
+  return hasil;
+}
+
+// ============== TIMER 10 DETIK ==============
+function jalankanTimer(){
+  document.getElementById('angkaTimer').textContent = `⏱️ ${sisaDetik.toFixed(1)}`;
+  document.getElementById('barTimer').style.width = '100%';
+  
+  timer = setInterval(() => {
+    sisaDetik -= 0.1;
+    document.getElementById('barTimer').style.width = Math.max(0,(sisaDetik*10))+'%';
+    document.getElementById('angkaTimer').textContent = `⏱️ ${Math.max(0,sisaDetik).toFixed(1)}`;
+    if(sisaDetik <= 3) document.getElementById('angkaTimer').classList.add('kedip');
+    if(sisaDetik <= 0){ clearInterval(timer); waktuHabis(); }
+  }, 100);
+}
+
+// ============== PEMAIN JAWAB ==============
+function pemainJawab(siapa, urutan, teksJawaban){
+  const p = siapa==='P1' ? P1 : P2;
+  if(p.sudahJawab || soalSelesai) return;
+  
+  p.sudahJawab = true;
+  const tombolku = document.getElementById(`${siapa}-${urutan}`);
+  
+  for(let i=0;i<4;i++) document.getElementById(`${siapa}-${i}`).disabled = true;
+  
+  if(teksJawaban === soalAktif.benar){
+    const bonus = Math.round(sisaDetik);
+    const totalPoin = 10 + bonus;
+    p.skor += totalPoin;
+    p.benar += 1;
+    tombolku.classList.add('benar','loncat');
+    
+    const urutanBenar = jawabanTeracak.indexOf(soalAktif.benar);
+    const lawan = siapa==='P1'?'P2':'P1';
+    document.getElementById(`${lawan}-${urutanBenar}`).classList.add('benar');
+    for(let i=0;i<4;i++) document.getElementById(`${lawan}-${i}`).disabled = true;
+    
+    tampilHasil(`✅ ${p.nama} BENAR DULUAN! 👏<br>
+      +${totalPoin} poin (10 dasar + ${bonus} bonus kecepatan)<br>
+      <span class="arabic-sm">${soalAktif.benar}</span> = ${soalAktif.arti}<br>
+      ⚡ Dijawab di detik ke-${(10-sisaDetik).toFixed(1)}`, '#d1fae5','#065f46');
+    
+    clearInterval(timer);
+    soalSelesai = true;
+    setTimeout(() => { document.getElementById('tombolLanjut').classList.remove('hidden'); }, 1800);
+    
+  } else {
+    tombolku.classList.add('salah','goyang');
+    
+    if(P1.sudahJawab && P2.sudahJawab){
+      clearInterval(timer);
+      soalSelesai = true;
+      const urutanBenar = jawabanTeracak.indexOf(soalAktif.benar);
+      document.getElementById(`P1-${urutanBenar}`).classList.add('benar');
+      document.getElementById(`P2-${urutanBenar}`).classList.add('benar');
+      tampilHasil(`❌ KEDUA SALAH 😅<br>Jawaban benar: <span class="arabic-sm">${soalAktif.benar}</span> = ${soalAktif.arti}`, '#fee2e2','#991b1b');
+      setTimeout(() => { document.getElementById('tombolLanjut').classList.remove('hidden'); }, 2000);
+    }
+  }
+  
+  document.getElementById('skorP1').textContent = P1.skor;
+  document.getElementById('skorP2').textContent = P2.skor;
+  document.getElementById('jmlBenarP1').textContent = P1.benar;
+  document.getElementById('jmlBenarP2').textContent = P2.benar;
+}
+
+// ============== WAKTU HABIS ==============
+function waktuHabis(){
+  soalSelesai = true;
+  for(let i=0;i<4;i++){
+    document.getElementById(`P1-${i}`).disabled = true;
+    document.getElementById(`P2-${i}`).disabled = true;
+  }
+  const idxBenar = jawabanTeracak.indexOf(soalAktif.benar);
+  document.getElementById(`P1-${idxBenar}`).classList.add('benar');
+  document.getElementById(`P2-${idxBenar}`).classList.add('benar');
+  
+  tampilHasil(`⏰ WAKTU HABIS!<br>Jawaban benar: <span class="arabic-sm">${soalAktif.benar}</span> = ${soalAktif.arti}`, '#fef3c7','#92400e');
+  setTimeout(() => { document.getElementById('tombolLanjut').classList.remove('hidden'); }, 1800);
+}
+
+function tampilHasil(teks, bg, warna){
+  const h = document.getElementById('hasilSoal');
+  h.innerHTML = teks;
+  h.style.background = bg;
+  h.style.color = warna;
+  h.style.border = `2px solid ${warna}`;
+  h.classList.remove('hidden');
+}
+
+// ============== SOAL BERIKUTNYA ==============
+function soalBerikutnya(){
+  idx++;
+  if(idx >= DAFTAR_SOAL.length) return lombaSelesai();
+  bukaSoal();
+}
+
+// ============== LOMBA SELESAI ==============
+function lombaSelesai(){
+  document.getElementById('layarGame').classList.add('hidden');
+  document.getElementById('layarAkhir').classList.remove('hidden');
+  
+  document.getElementById('namaP1Akhir').textContent = P1.nama;
+  document.getElementById('namaP2Akhir').textContent = P2.nama;
+  document.getElementById('skorP1Akhir').textContent = P1.skor;
+  document.getElementById('skorP2Akhir').textContent = P2.skor;
+  document.getElementById('benarP1Akhir').textContent = P1.benar;
+  document.getElementById('benarP2Akhir').textContent = P2.benar;
+  
+  const teksMenang = document.getElementById('teksPemenang');
+  const selisih = document.getElementById('selisihPoin');
+  const piala = document.getElementById('piala');
+  const k1 = document.getElementById('kartuP1Akhir');
+  const k2 = document.getElementById('kartuP2Akhir');
+  
+  if(P1.skor > P2.skor){
+    piala.textContent = '🏆🔵';
+    teksMenang.innerHTML = `PEMENANG: <span class="text-blue-700">${P1.nama}</span>!`;
+    selisih.textContent = `Unggul ${P1.skor-P2.skor} poin · ${P1.benar} jawaban benar`;
+    k1.classList.add('scale-105','shadow-2xl','ring-4','ring-yellow-400');
+  } else if(P2.skor > P1.skor){
+    piala.textContent = '🏆🟡';
+    teksMenang.innerHTML = `PEMENANG: <span class="teks-p2">${P2.nama}</span>!`;
+    selisih.textContent = `Unggul ${P2.skor-P1.skor} poin · ${P2.benar} jawaban benar`;
+    k2.classList.add('scale-105','shadow-2xl','ring-4','ring-yellow-600');
+  } else {
+    piala.textContent = '🤝';
+    teksMenang.textContent = 'SERI! LUAR BIASA!';
+    selisih.textContent = `Sama-sama ${P1.skor} poin · ${P1.benar} vs ${P2.benar} jawaban benar`;
+  }
+}
+</script>
+</body>
+</html>
+
